@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#0A0A0A">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- TOP BAR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Bowling AI"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="AI Ready"
+                android:textSize="11sp"
+                android:textColor="#555555"
+                android:layout_marginTop="1dp" />
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:background="#222222" />
+
+        <!-- ACTION BUTTONS -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:gravity="center_vertical">
+
+            <Button
+                android:id="@+id/btnPickVideo"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Gallery"
+                android:textSize="12sp"
+                android:textColor="#AAAAAA"
+                android:backgroundTint="#0A0A0A"
+                android:stateListAnimator="@null"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                app:strokeColor="#333333"
+                app:strokeWidth="1dp"
+                app:cornerRadius="8dp" />
+
+            <Button
+                android:id="@+id/btnRecordVideo"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Record"
+                android:textSize="12sp"
+                android:textColor="#AAAAAA"
+                android:backgroundTint="#0A0A0A"
+                android:stateListAnimator="@null"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                app:strokeColor="#333333"
+                app:strokeWidth="1dp"
+                app:cornerRadius="8dp" />
+
+            <Button
+                android:id="@+id/btnProcess"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1.2"
+                android:enabled="false"
+                android:text="Analyze"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="#0A0A0A"
+                android:backgroundTint="#FFFFFF"
+                android:stateListAnimator="@null"
+                style="@style/Widget.MaterialComponents.Button"
+                app:cornerRadius="8dp" />
+
+        </LinearLayout>
+
+        <!-- PROGRESS BAR -->
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:indeterminate="true"
+            android:indeterminateTint="#FFFFFF"
+            android:visibility="gone" />
+
+        <!-- OUTPUT VIDEO BOX -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="190dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="4dp"
+            android:background="#111111">
+
+            <ImageView
+                android:id="@+id/annotatedImageView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:contentDescription="Detection output" />
+
+            <TextView
+                android:id="@+id/videoPlaceholder"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:text="Output appears here"
+                android:textSize="12sp"
+                android:textColor="#444444" />
+
+            <!-- HUD overlay -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="7dp"
+                android:gravity="center_vertical"
+                android:background="#99000000"
+                android:layout_alignParentTop="true">
+
+                <TextView
+                    android:id="@+id/hudStandingFallen"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Standing: 0 · Fallen: 0 · Score: 0/10"
+                    android:textSize="10sp"
+                    android:textColor="#CCCCCC" />
+
+                <TextView
+                    android:id="@+id/hudImpact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="IMPACT"
+                    android:textSize="10sp"
+                    android:textColor="#FFD700"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </RelativeLayout>
+
+        <!-- VideoView hidden — required by code -->
+        <VideoView
+            android:id="@+id/videoView"
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:visibility="gone" />
+
+        <!-- PLAYBACK CONTROLS -->
+        <LinearLayout
+            android:id="@+id/frameNavLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/btnPrevFrame"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:text="◀"
+                android:textSize="10sp"
+                android:textColor="#555555"
+                android:backgroundTint="#0A0A0A"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                app:strokeColor="#333333"
+                app:strokeWidth="1dp"
+                app:cornerRadius="13dp" />
+
+            <Button
+                android:id="@+id/btnPlayPause"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="6dp"
+                android:text="▶"
+                android:textSize="12sp"
+                android:textColor="#0A0A0A"
+                android:backgroundTint="#FFFFFF"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                style="@style/Widget.MaterialComponents.Button"
+                app:cornerRadius="15dp" />
+
+            <Button
+                android:id="@+id/btnNextFrame"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="6dp"
+                android:text="▶"
+                android:textSize="10sp"
+                android:textColor="#555555"
+                android:backgroundTint="#0A0A0A"
+                android:padding="0dp"
+                android:stateListAnimator="@null"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                app:strokeColor="#333333"
+                app:strokeWidth="1dp"
+                app:cornerRadius="13dp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="2dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="6dp"
+                android:background="#222222" />
+
+            <TextView
+                android:id="@+id/frameCounter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0/0"
+                android:textSize="10sp"
+                android:textColor="#555555" />
+
+        </LinearLayout>
+
+        <!-- SCORE ROW -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/textScore"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0/10"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Score"
+                    android:textSize="10sp"
+                    android:textColor="#555555"
+                    android:layout_marginTop="2dp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/textStanding"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Standing"
+                    android:textSize="10sp"
+                    android:textColor="#555555"
+                    android:layout_marginTop="2dp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/textFallen"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Fallen"
+                    android:textSize="10sp"
+                    android:textColor="#555555"
+                    android:layout_marginTop="2dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0.5dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="#1E1E1E" />
+
+        <!-- DETECTION LIST -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:gravity="center_vertical">
+
+            <View android:layout_width="6dp" android:layout_height="6dp" android:background="#F5A623" android:layout_marginEnd="8dp" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Ball" android:textSize="11sp" android:textColor="#666666" />
+            <TextView android:id="@+id/statBall" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="11sp" android:textColor="#CCCCCC" />
+
+        </LinearLayout>
+
+        <View android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:background="#1A1A1A" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:gravity="center_vertical">
+
+            <View android:layout_width="6dp" android:layout_height="6dp" android:background="#4A90D9" android:layout_marginEnd="8dp" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Car" android:textSize="11sp" android:textColor="#666666" />
+            <TextView android:id="@+id/statCar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="11sp" android:textColor="#CCCCCC" />
+
+        </LinearLayout>
+
+        <View android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:background="#1A1A1A" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:gravity="center_vertical">
+
+            <View android:layout_width="6dp" android:layout_height="6dp" android:background="#E05252" android:layout_marginEnd="8dp" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Fallen pins" android:textSize="11sp" android:textColor="#666666" />
+            <TextView android:id="@+id/statFallenPins" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="11sp" android:textColor="#CCCCCC" />
+
+        </LinearLayout>
+
+        <View android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:background="#1A1A1A" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:gravity="center_vertical">
+
+            <View android:layout_width="6dp" android:layout_height="6dp" android:background="#4CAF50" android:layout_marginEnd="8dp" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Standing pins" android:textSize="11sp" android:textColor="#666666" />
+            <TextView android:id="@+id/statStandingPins" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="11sp" android:textColor="#CCCCCC" />
+
+        </LinearLayout>
+
+        <!-- FALL ORDER -->
+        <TextView
+            android:id="@+id/textFallOrder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No fall sequence detected yet"
+            android:textSize="10sp"
+            android:textColor="#444444"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
+
+        <!-- SAVE VIDEO BUTTON -->
+        <Button
+            android:id="@+id/btnSaveVideo"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="Save Video to Gallery"
+            android:textSize="12sp"
+            android:textColor="#AAAAAA"
+            android:backgroundTint="#0A0A0A"
+            android:stateListAnimator="@null"
+            android:visibility="gone"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            app:strokeColor="#333333"
+            app:strokeWidth="1dp"
+            app:cornerRadius="8dp" />
+
+        <!-- hidden views kept for code compatibility -->
+        <TextView
+            android:id="@+id/textPinSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/scoreCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:cardBackgroundColor="#0A0A0A"
+            app:cardCornerRadius="0dp"
+            app:cardElevation="0dp">
+            <TextView
+                android:id="@+id/textScoreLarge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="#FFFFFF" />
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/statsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:cardBackgroundColor="#0A0A0A"
+            app:cardCornerRadius="0dp"
+            app:cardElevation="0dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="#FFFFFF" />
+        </androidx.cardview.widget.CardView>
+
+    </LinearLayout>
+</ScrollView>
